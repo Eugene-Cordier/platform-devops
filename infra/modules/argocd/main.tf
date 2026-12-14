@@ -25,3 +25,44 @@ resource "helm_release" "argocd" {
   create_namespace = true
   timeout          = 600
 }
+
+resource "helm_release" "argocd_apps" {
+  name             = "argocd-apps"
+  repository       = "https://argoproj.github.io/argo-helm"
+  chart            = "argocd-apps"
+  version          = "2.0.6"
+  namespace        = "argocd"
+  create_namespace = true
+  timeout          = 600
+  values = [
+    yamlencode({
+      applications = {
+        racine = {
+          namespace             = "argocd"
+          additionalLabels      = {}
+          additionalAnnotations = {}
+          project               = "default"
+          source = {
+            repoURL        = "https://github.com/Eugene-Cordier/platform-devops.git"
+            targetRevision = "main"
+            path           = "deploy/argocd"
+            directory = {
+              recurse = false
+            }
+          }
+          destination = {
+            server    = "https://kubernetes.default.svc"
+            namespace = "argocd"
+          }
+          syncPolicy = {
+            automated = {
+              prune    = true
+              selfHeal = true
+            }
+          }
+        }
+      }
+    })
+  ]
+}
+
