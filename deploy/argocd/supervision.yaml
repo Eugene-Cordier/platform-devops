@@ -1,0 +1,72 @@
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: supervision
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 92.3.1
+    helm:
+      releaseName: monitoring
+      values: |
+        crds:
+          enabled: true
+          upgradeJob:
+            enabled: true
+
+        alertmanager:
+          enabled: false
+
+        prometheus-node-exporter:
+          enabled: false
+
+        kube-state-metrics:
+          enabled: false
+
+        defaultRules:
+          create: false
+
+        kubeApiServer:
+          enabled: false
+
+        kubelet:
+          enabled: false
+
+        kubeControllerManager:
+          enabled: false
+
+        coreDns:
+          enabled: false
+
+        kubeEtcd:
+          enabled: false
+
+        kubeScheduler:
+          enabled: false
+
+        kubeProxy:
+          enabled: false
+
+        prometheus:
+          prometheusSpec:
+            serviceMonitorNamespaceSelector: {}
+            serviceMonitorSelector:
+              matchLabels:
+                release: supervision
+            ruleSelector:
+              matchLabels:
+                release: supervision
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: supervision
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
