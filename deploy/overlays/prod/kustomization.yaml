@@ -12,4 +12,5 @@ replicas:
 
 images:
   - name: api
-    newTag: initial
+    newName: ghcr.io/eugene-cordier/platform-devops
+    newTag: 601b5bc8
