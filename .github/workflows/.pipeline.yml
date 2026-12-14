@@ -1,3 +1,4 @@
+
 name: Pipeline API
 
 on:
@@ -6,6 +7,8 @@ on:
       - main
     paths:
       - 'app/**'
+      - '.github/workflows/pipeline.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -30,16 +33,30 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-          
+
       - name: Configurer Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Construire et publier l'image
+      - name: Construire l'image sans la publier
         uses: docker/build-push-action@v6
         with:
           context: ./app
-          push: true
+          load: true
+          push: false
           tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+
+      - name: Scanner l'image avec Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+
+      - name: Publier l'image sur GHCR
+        run: docker push "${IMAGE_NAME}:${IMAGE_TAG}"
 
       - name: Installer Kustomize
         run: |

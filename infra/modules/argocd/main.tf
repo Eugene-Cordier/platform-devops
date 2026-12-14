@@ -60,6 +60,27 @@ resource "helm_release" "argocd_apps" {
               selfHeal = true
             }
           }
+        },
+                dashboard-red = {
+          namespace             = "argocd"
+          additionalLabels      = {}
+          additionalAnnotations = {}
+          project               = "default"
+          source = {
+            repoURL        = "https://github.com/Eugene-Cordier/platform-devops.git"
+            targetRevision = "main"
+            path           = "deploy/monitoring"
+          }
+          destination = {
+            server    = "https://kubernetes.default.svc"
+            namespace = "supervision"
+          }
+          syncPolicy = {
+            automated = {
+              prune    = true
+              selfHeal = true
+            }
+          }
         }
       }
     })
