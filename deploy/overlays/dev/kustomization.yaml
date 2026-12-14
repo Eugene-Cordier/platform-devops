@@ -4,4 +4,8 @@ kind: Kustomization
 namespace: dev
 
 resources:
-  - ../../base
+- ../../base
+images:
+- name: api
+  newName: ghcr.io/eugene-cordier/platform-devops
+  newTag: 601b5bc8
