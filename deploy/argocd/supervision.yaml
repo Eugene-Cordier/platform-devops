@@ -21,10 +21,19 @@ spec:
         alertmanager:
           enabled: false
 
-        prometheus-node-exporter:
+        grafana:
+  defaultDashboardsEnabled: false
+
+        grafana:
+  defaultDashboardsEnabled: false
+
+        grafana:
+          defaultDashboardsEnabled: false
+
+        nodeExporter:
           enabled: false
 
-        kube-state-metrics:
+        kubeStateMetrics:
           enabled: false
 
         defaultRules:
